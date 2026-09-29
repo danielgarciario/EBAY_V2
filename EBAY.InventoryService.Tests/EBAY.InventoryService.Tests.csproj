@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\EBAY.InventoryService\EBAY.InventoryService.csproj" />
+    <ProjectReference Include="..\EBAY.WebhookService\EBAY.WebhookService.csproj" />
   </ItemGroup>
 
 </Project>

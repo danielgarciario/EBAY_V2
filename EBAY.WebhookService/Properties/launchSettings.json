@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "EBAY.WebhookService": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:24484;http://localhost:24485"
+    }
+  }
+}

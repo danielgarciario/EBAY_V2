@@ -20,6 +20,7 @@ Orden de ejecución:
 14. `DDL/014_CreateOrderViews.sql`
 15. `DDL/015_CreateOrderMaintenanceProcedure.sql`
 16. `DDL/016_CreateOrderCleanupSqlAgentJob.sql`
+17. `DDL/017_CreateWebhookReception.sql`
 
 Notas:
 

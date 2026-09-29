@@ -1,6 +1,8 @@
 ﻿
 
 using EBAY.InventoryService;
+using EBAY.InventoryService.InventoryImport;
+using EBAY.InventoryService.InventoryUpdate;
 using EBAY.OrdersService;
 using EBAY.OrdersService.OrderImport;
 using EBAY.TRADING.API.CLIENT;
@@ -31,16 +33,10 @@ var ebayService = host.Services.GetRequiredService<EbayTradingService>();
 await ebayService.GetSellerListAsync();
 */
 /*
-IInventoryReportImportService srv = host.Services.GetRequiredService<IInventoryReportImportService>();
-IInventoryUpdateService upd = host.Services.GetRequiredService<IInventoryUpdateService>();
 
-await upd.UpdateInventoryAsync();
 */
 
-IOrderImportService ios = host.Services.GetRequiredService<IOrderImportService>();
-
-var oir = await ios.ImportModifiedOrdersAsync(DateTime.Now.AddMonths(-12));
-Console.WriteLine(JsonConvert.SerializeObject(oir));
+await UpdateInventory(host);
 
 
 /*
@@ -70,3 +66,17 @@ Console.WriteLine($"Result: {JsonSerializer.Serialize(result)}");
 //await srv.LoadInventory(CancellationToken.None);
 
 
+async Task ImportModifiedOrders(IHost host)
+{
+    IOrderImportService ios = host.Services.GetRequiredService<IOrderImportService>();
+
+    var oir = await ios.ImportModifiedOrdersAsync(DateTime.Now.AddMonths(-12));
+    Console.WriteLine(JsonConvert.SerializeObject(oir));
+}
+async Task UpdateInventory(IHost host)
+{
+    IInventoryReportImportService srv = host.Services.GetRequiredService<IInventoryReportImportService>();
+    IInventoryUpdateService upd = host.Services.GetRequiredService<IInventoryUpdateService>();
+    //await srv.LoadInventory(CancellationToken.None);
+    await upd.UpdateInventoryAsync();
+}
