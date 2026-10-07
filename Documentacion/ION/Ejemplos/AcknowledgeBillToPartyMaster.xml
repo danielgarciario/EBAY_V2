@@ -1,0 +1,40 @@
+<AcknowledgeBillToPartyMaster>
+  <ApplicationArea>
+    <Sender>
+      <LogicalID>lid://infor.ln.infor_ln_107_100_shpw</LogicalID>
+      <ComponentID>erp</ComponentID>
+      <ConfirmationCode>OnError</ConfirmationCode>
+    </Sender>
+    <CreationDateTime>2026-04-29T23:20:42Z</CreationDateTime>
+    <BODID>A60576E2-96DB-42EC-A1EC-25675C5923BC</BODID>
+  </ApplicationArea>
+  <DataArea>
+    <Acknowledge>
+      <TenantID>shpwr</TenantID>
+      <AccountingEntityID />
+      <LocationID />
+      <OriginalApplicationArea>
+        <Sender>
+          <LogicalID>lid://infor.stock.shpwr</LogicalID>
+          <ComponentID>erp</ComponentID>
+          <ConfirmationCode>OnError</ConfirmationCode>
+        </Sender>
+        <CreationDateTime>2026-04-29T23:20:37.780</CreationDateTime>
+        <BODID>A60576E2-96DB-42EC-A1EC-25675C5923BC</BODID>
+      </OriginalApplicationArea>
+      <ResponseCriteria>
+        <ResponseExpression actionCode="Accepted" />
+      </ResponseCriteria>
+    </Acknowledge>
+    <BillToPartyMaster>
+      <PartyIDs>
+        <ID accountingEntity="100" lid="lid://infor.ln.infor_ln_10_7_100">206728</ID>
+      </PartyIDs>
+      <PaymentMethodCode>216</PaymentMethodCode>
+      <Status>
+        <EffectiveDateTime>2026-03-29T23:20:37Z</EffectiveDateTime>
+      </Status>
+      <CurrencyCode>EUR</CurrencyCode>
+    </BillToPartyMaster>
+  </DataArea>
+</AcknowledgeBillToPartyMaster>

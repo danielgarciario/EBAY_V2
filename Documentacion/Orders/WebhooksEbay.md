@@ -113,6 +113,12 @@ POST /commerce/notification/v1/destination
 Esto ha funcionado correctamente.
 
 
+Me ha devuelto en el header de respuesta:
+| Key | Value |
+| ---- | ---- | 
+| location | 	https://api.ebay.com/commerce/notification/v1/destination/93ddff53-17b2-4c7f-bcaf-70e5b75b01c2 |
+
+
 Al guardar el destino, eBay realiza esta petición al endpoint:
 
 ```http
@@ -161,6 +167,37 @@ POST /commerce/notification/v1/subscription
   }
 }
 ```
+
+Esta hecho con:
+```http
+{
+  "topicId": "ORDER_CONFIRMATION",
+  "destinationId": "{{destinationId}}",
+  "status": "ENABLED",
+  "payload": {
+    "format": "JSON",
+    "deliveryProtocol": "HTTPS",
+    "schemaVersion": "{{schema_version}}"
+  }
+}
+``` 
+
+con:
+| Key | Valor |
+| --- | ---- | 
+| destinationId |93ddff53-17b2-4c7f-bcaf-70e5b75b01c2 |
+| schema_version | 1.0 | 
+
+devuelve location por lo que el valor de esta subscripcion seria:
+| Key | Valor |
+| --- | ---- | 
+| location | 	https://api.ebay.com/commerce/notification/v1/subscription/0eab6f9a-34ea-4df5-8105-5459c4130aad |
+| SubscriptionId | 0eab6f9a-34ea-4df5-8105-5459c4130aad | 
+
+
+
+
+
 
 Guardar de forma segura los identificadores devueltos `destinationId` y `subscriptionId`; son necesarios para auditoría, prueba, actualización o baja. Probar la recepción con:
 

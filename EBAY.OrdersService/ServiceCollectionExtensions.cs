@@ -1,4 +1,5 @@
 using EBAY.OrdersService.OrderImport;
+using EBAY.OrdersService.Webhooks;
 using EBAY.DatabaseConnection;
 using EBAYHttpClient;
 using Microsoft.Extensions.Configuration;
@@ -24,6 +25,7 @@ public static class ServiceCollectionExtensions
 
         services.AddSingleton<OrderImportExecutionLock>();
         services.AddScoped<IOrderImportService, OrderImportService>();
+        services.AddSingleton<IWebhookReceptionStore, WebhookReceptionStore>();
         return services;
     }
 }

@@ -12,6 +12,8 @@ internal static class Constantes
     /// </summary>
     public static string HttpclientProd => "HttpclientEBAYProd";
 
+    public static string HttpclientApplication => "HttpclientEBAYApplication";
+
     /// <summary>
     /// Client used for XML calls to the Trading API.
     /// </summary>

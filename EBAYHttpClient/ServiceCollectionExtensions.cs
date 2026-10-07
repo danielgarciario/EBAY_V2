@@ -36,12 +36,14 @@ public static class ServiceCollectionExtensions
             .ValidateOnStart();
 
         services.AddSingleton<IOAuthTokenService, OAuthTokenService>();
+        services.AddSingleton<IApplicationOAuthTokenService, ApplicationOAuthTokenService>();
 
         // Defino el cliente para llamar a la Authentication API de eBay
         services.AddHttpClient(Constantes.HttpclientOauth2, (serviceProvider, client) =>
         {
             var options = serviceProvider.GetRequiredService<IOptions<EBAYClientOptions>>().Value;
             client.BaseAddress = new Uri(options.EbayAuthAPIBaseUrl);
+            client.Timeout = TimeSpan.FromSeconds(options.ClientTimeoutSeconds);
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", GetAuthCredentials(options));
 
             //client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(System.Text.Encoding.ASCII.GetBytes($"{options.Appid}:{options.Certid}")));
@@ -53,7 +55,14 @@ public static class ServiceCollectionExtensions
             client.BaseAddress = new Uri(options.ClientBaseUrl);
             client.Timeout = TimeSpan.FromSeconds(options.ClientTimeoutSeconds);
         }).AddHttpMessageHandler(sp => new EBAYHeadersDelegateHandler(sp.GetRequiredService<IOAuthTokenService>()));
-
+        /// Este es el cliente que hace las llamdas con los tokens de applicacion y no de usuario.
+        services.AddHttpClient(Constantes.HttpclientApplication, (serviceProvider, client) =>
+        {
+            var options = serviceProvider.GetRequiredService<IOptions<EBAYClientOptions>>().Value;
+            client.BaseAddress = new Uri(options.ClientBaseUrl);
+            client.Timeout = TimeSpan.FromSeconds(options.ClientTimeoutSeconds);
+        }).AddHttpMessageHandler(sp => new EBAYApplicationTokenDelegateHandler(sp.GetRequiredService<IApplicationOAuthTokenService>()));
+        /// Cliente para llamar a al trading API.
         services.AddHttpClient(Constantes.HttpclientTrading, (serviceProvider, client) =>
         {
             var options = serviceProvider.GetRequiredService<IOptions<EBAYClientOptions>>().Value;

@@ -9,13 +9,13 @@ public sealed class WebhookRequestLoggingMiddleware(RequestDelegate next, IOptio
 {
     private static readonly HashSet<string> RedactedHeaders = new(StringComparer.OrdinalIgnoreCase)
     {
-        "Authorization", "Cookie", "Set-Cookie", "X-API-Key"
+        "Authorization", "Cookie", "Set-Cookie", "X-API-Key", "X-EBAY-SIGNATURE"
     };
 
     public async Task Invoke(HttpContext context)
     {
         context.Request.EnableBuffering();
-        var requestBody = await ReadBodyAsync(context.Request.Body, options.Value.MaxBodyLength, context.RequestAborted);
+        var requestBody = HttpMethods.IsPost(context.Request.Method) ? "[REDACTED]" : await ReadBodyAsync(context.Request.Body, options.Value.MaxBodyLength, context.RequestAborted);
         context.Request.Body.Position = 0;
 
         var originalResponseBody = context.Response.Body;
@@ -39,6 +39,7 @@ public sealed class WebhookRequestLoggingMiddleware(RequestDelegate next, IOptio
                 context.Request.Path,
                 context.Request.QueryString,
                 context.Connection.RemoteIpAddress?.ToString(),
+                context.Response.StatusCode,
                 Headers(context.Request.Headers),
                 requestBody,
                 Headers(context.Response.Headers),

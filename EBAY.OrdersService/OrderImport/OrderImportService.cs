@@ -79,6 +79,50 @@ public sealed class OrderImportService(
         }
     }
 
+    public async Task<OrderImportRunResult> ImportOrderAsync(string ebayOrderId, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(ebayOrderId))
+        {
+            return FailedResult("Die eBay-Bestellnummer fehlt.");
+        }
+
+        using var lease = await executionLock.TryAcquireAsync(cancellationToken).ConfigureAwait(false);
+        if (lease is null)
+        {
+            return new OrderImportRunResult(OrderImportRunStatus.AlreadyRunning, NowLocal(), NowLocal(), 0, 0, 0, [], "Ein Bestellimport wird bereits ausgeführt.");
+        }
+
+        var startedAtLocal = NowLocal();
+        try
+        {
+            using var client = httpClientFactory.GetEbayHttpClient();
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"/sell/fulfillment/v1/order/{Uri.EscapeDataString(ebayOrderId)}?fieldGroups=TAX_BREAKDOWN");
+            request.Headers.Add("Accept", "application/json");
+            using var response = await client.SendAsync(request, cancellationToken).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                return FailedResult($"Der Abruf der eBay-Bestellung {ebayOrderId} ist fehlgeschlagen: {(int)response.StatusCode}.");
+            }
+
+            var sourceContent = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+            var order = JsonSerializer.Deserialize<EbayOrderDto>(sourceContent, JsonOptions);
+            if (order is null || !string.Equals(order.OrderId, ebayOrderId, StringComparison.Ordinal))
+            {
+                return FailedResult("Die von eBay gelieferte Bestellung ist ungültig oder gehört nicht zur angeforderten Bestellnummer.");
+            }
+
+            var tables = OrderImportDataTableBuilder.Build(new GetOrdersResponseDto { Orders = [order] });
+            var result = await PersistPageAsync(new Uri($"/sell/fulfillment/v1/order/{Uri.EscapeDataString(ebayOrderId)}", UriKind.Relative), sourceContent, startedAtLocal, NowLocal(), tables, cancellationToken, "Webhook").ConfigureAwait(false);
+            return new OrderImportRunResult(OrderImportRunStatus.Completed, startedAtLocal, NowLocal(), 1, result.ReceivedOrderCount, result.ImportedOrUpdatedOrderCount, [result.ImportBatchId]);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+        catch (Exception ex)
+        {
+            log.LogError(ex, "Der Webhook-Import der eBay-Bestellung {EbayOrderId} ist fehlgeschlagen.", ebayOrderId);
+            return FailedResult(ex.Message);
+        }
+    }
+
     private async Task<Result<OrderImportRunResult, MiError>> ImportCoreAsync(DateTime fromLocal, CancellationToken cancellationToken)
     {
 
@@ -251,11 +295,12 @@ public sealed class OrderImportService(
         DateTime startedAtLocal,
         DateTime completedAtLocal,
         OrderImportTables tables,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string source = "Polling")
     {
         var import = new ImportOrdersCommand
         {
-            Source = "Polling",
+            Source = source,
             SourceReference = RequestUriText(requestUri),
             SourceContent = sourceContent,
             SourceContentSha256 = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sourceContent))).ToLowerInvariant(),
@@ -314,6 +359,8 @@ public sealed class OrderImportService(
     private static string RequestUriText(Uri uri) => uri.IsAbsoluteUri ? uri.AbsoluteUri : uri.OriginalString;
 
     private static DateTime NowLocal() => TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, BerlinTimeZone).DateTime;
+
+    private static OrderImportRunResult FailedResult(string message) => new(OrderImportRunStatus.Failed, NowLocal(), NowLocal(), 0, 0, 0, [], message);
 
     private static TimeZoneInfo GetBerlinTimeZone()
     {

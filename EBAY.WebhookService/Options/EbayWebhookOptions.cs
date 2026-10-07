@@ -10,6 +10,8 @@ public sealed partial class EbayWebhookOptions
 
     public required string VerificationToken { get; init; }
 
+    public int PublicKeyRequestTimeoutSeconds { get; init; } = 20;
+
     public static bool IsValidEndpoint(string? endpoint)
     {
         return Uri.TryCreate(endpoint, UriKind.Absolute, out var uri)

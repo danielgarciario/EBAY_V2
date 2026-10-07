@@ -13,6 +13,11 @@ El objetivo de esta fase es entender el alcance, los sistemas implicados, las re
 - [Modelo de datos para artículos](Articulos/ModeloDatosArticulos.md): propuesta inicial de tablas para guardar inventario, variaciones y compatibilidad con EfA.
 - [Importación idempotente de artículos](Articulos/ImportacionIdempotente.md): TVPs y stored procedures para importar el inventory report desde C#.
 - [Modelo de datos para pedidos](Orders/ModeloDatosPedidos.md): modelo relacional, retención, importación y preparación para EfA de pedidos recibidos mediante la Fulfillment API.
+- [Integración con ION para importar pedidos en EfA](ION/IntegracionION.md): diseño acordado con trigger mínimo, Service Broker y procedimiento activado, análisis de una respuesta real y decisiones pendientes.
+- [Contrato de tablas compartidas con ION](ION/ContratoTablas.md): DDL recibido de las entradas y cabeceras de inbox y outbox, y observaciones para la integración.
+- [Modelo DDL del flujo de ION](ION/ModeloDDL.md): siete tablas propias, estados, correlación por intento, infraestructura de Service Broker y límites del entregable inicial.
+- [Procesamiento de respuestas de ION](ION/ProcesamientoInbox.md): captura, correlación y clasificación de respuestas, avance de estado, controles manuales y activación separada del receptor.
+- [Creación del workflow de cliente y pedido](ION/CreacionWorkflow.md): procedimiento idempotente que prepara seis pasos BOD y una notificación local antes de SalesOrder, sin ejecutar todavía el plan.
 - [Webhooks de eBay para pedidos](Orders/WebhooksEbay.md): decisión de API, alta y verificación del endpoint, contrato de mensajes, validación de firma y llamadas necesarias.
 - [Anforderungen an Continum für eBay-Webhooks](Orders/AnforderungenContinumEbayWebhooks.md): especificación alemana de DNS, Fortinet, IIS, TLS y aceptación técnica.
 - [Let’s Encrypt DNS-01 con IONOS](Orders/LetsEncryptIonosDns01.md): guía operativa para el certificado de `ebay.stockwerker.com` sin abrir TCP/80.

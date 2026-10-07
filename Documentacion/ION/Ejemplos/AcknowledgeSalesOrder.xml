@@ -1,0 +1,60 @@
+<AcknowledgeSalesOrder>
+  <ApplicationArea>
+    <Sender>
+      <LogicalID>lid://infor.ln.infor_ln_107_100_shpw</LogicalID>
+      <ComponentID>erp</ComponentID>
+      <ConfirmationCode>OnError</ConfirmationCode>
+    </Sender>
+    <CreationDateTime>2026-04-29T23:20:54Z</CreationDateTime>
+    <BODID>98052B75-658F-42FE-BAF6-D4FDAD4A3357</BODID>
+  </ApplicationArea>
+  <DataArea>
+    <Acknowledge>
+      <TenantID>shpwr</TenantID>
+      <AccountingEntityID />
+      <LocationID />
+      <OriginalApplicationArea>
+        <Sender>
+          <LogicalID>lid://infor.stock.shpwr</LogicalID>
+          <ComponentID>erp</ComponentID>
+          <ConfirmationCode>OnError</ConfirmationCode>
+        </Sender>
+        <CreationDateTime>2026-04-29T23:20:48.033</CreationDateTime>
+        <BODID>98052B75-658F-42FE-BAF6-D4FDAD4A3357</BODID>
+      </OriginalApplicationArea>
+      <ResponseCriteria>
+        <ResponseExpression actionCode="Accepted" />
+      </ResponseCriteria>
+    </Acknowledge>
+    <SalesOrder>
+      <SalesOrderHeader>
+        <DocumentID>
+          <ID accountingEntity="100" location="D_HW3000" lid="lid://infor.ln.infor_ln_10_7_100">500122843</ID>
+        </DocumentID>
+        <AlternateDocumentID schemeName="Customer">
+          <ID>4310822</ID>
+        </AlternateDocumentID>
+      </SalesOrderHeader>
+      <SalesOrderLine>
+        <LineNumber>2</LineNumber>
+        <AlternateLineNumber />
+      </SalesOrderLine>
+      <SalesOrderLine>
+        <LineNumber>4</LineNumber>
+        <AlternateLineNumber />
+      </SalesOrderLine>
+      <SalesOrderLine>
+        <LineNumber>6</LineNumber>
+        <AlternateLineNumber />
+      </SalesOrderLine>
+      <SalesOrderLine>
+        <LineNumber>8</LineNumber>
+        <AlternateLineNumber />
+      </SalesOrderLine>
+      <SalesOrderLine>
+        <LineNumber>10</LineNumber>
+        <AlternateLineNumber />
+      </SalesOrderLine>
+    </SalesOrder>
+  </DataArea>
+</AcknowledgeSalesOrder>

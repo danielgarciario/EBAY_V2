@@ -36,7 +36,9 @@ await ebayService.GetSellerListAsync();
 
 */
 
-await UpdateInventory(host);
+// await UpdateInventory(host);
+await ImportModifiedOrders(host);
+
 
 
 /*
