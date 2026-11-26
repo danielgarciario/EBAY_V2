@@ -54,7 +54,7 @@ Bitte die folgenden Punkte umsetzen oder bestätigen:
    - HTTPS-Binding auf TCP/443 mit Hostname `ebay.stockwerker.com` und aktivierter SNI-Unterstützung;
    - HTTP-Binding auf TCP/80 mit Hostname `ebay.stockwerker.com`, sofern die Zertifikatsvalidierung über HTTP-01 erfolgt;
    - Anwendungspfad `/webhooks/ebay`.
-4. Den .NET 10 Hosting Bundle auf `c-app01-d56b` bereitstellen sowie eine App-Pool-Konfiguration mit `No Managed Code` erlauben.
+4. Den .NET 11 Hosting Bundle auf `c-app01-d56b` bereitstellen sowie eine App-Pool-Konfiguration mit `No Managed Code` erlauben.
 5. Ausgehendes TCP/443 und DNS-Auflösung für `api.ebay.com` erlauben.
 6. Bestätigen, wo TLS terminiert: direkt im IIS oder bereits am Fortinet/Reverse Proxy. Das Zertifikat muss an genau dieser TLS-Terminierungsstelle installiert werden.
 

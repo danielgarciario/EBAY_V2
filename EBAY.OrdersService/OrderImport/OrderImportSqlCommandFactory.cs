@@ -11,7 +11,7 @@ internal static class OrderImportSqlCommandFactory
         int commandTimeoutSeconds)
     {
         var command = connection.CreateCommand();
-        command.CommandText = "[ebay].[ImportOrders]";
+        command.CommandText = "[ebay].[ImportOrdersWithTaxIdentifier]";
         command.CommandType = CommandType.StoredProcedure;
         command.CommandTimeout = commandTimeoutSeconds;
 
@@ -23,7 +23,7 @@ internal static class OrderImportSqlCommandFactory
         AddDateTime2(command, "@CompletedAtLocal", import.CompletedAtLocal);
         AddDateTime2(command, "@ImportedAtLocal", import.ImportedAtLocal);
 
-        AddStructured(command, "@Orders", "ebay.OrderImportTableType", import.Orders);
+        AddStructured(command, "@Orders", "ebay.OrderImportWithTaxIdentifierTableType", import.Orders);
         AddStructured(command, "@ShippingAddresses", "ebay.OrderShippingAddressImportTableType", import.ShippingAddresses);
         AddStructured(command, "@LineItems", "ebay.OrderLineItemImportTableType", import.LineItems);
         AddStructured(command, "@VariationAspects", "ebay.OrderLineItemVariationAspectImportTableType", import.VariationAspects);

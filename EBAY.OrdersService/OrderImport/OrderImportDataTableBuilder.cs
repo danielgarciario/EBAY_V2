@@ -38,6 +38,7 @@ internal static class OrderImportDataTableBuilder
             var registration = order.Buyer?.BuyerRegistrationAddress;
             var registrationAddress = registration?.ContactAddress;
             var taxAddress = order.Buyer?.TaxAddress;
+            var taxIdentifier = order.Buyer?.TaxIdentifier;
 
             orders.Rows.Add(
                 orderRowNumber,
@@ -73,7 +74,10 @@ internal static class OrderImportDataTableBuilder
                 DbValue(registrationAddress?.CountryCode),
                 DbValue(registration?.PrimaryPhone?.PhoneNumber),
                 DbValue(registration?.SecondaryPhone?.PhoneNumber),
-                DbValue(registration?.Email));
+                DbValue(registration?.Email),
+                TaxValue(taxIdentifier?.TaxpayerId, 256, "buyer.taxIdentifier.taxpayerId"),
+                TaxValue(taxIdentifier?.TaxIdentifierType, 64, "buyer.taxIdentifier.taxIdentifierType"),
+                TaxValue(taxIdentifier?.IssuingCountry, 2, "buyer.taxIdentifier.issuingCountry"));
 
             var shippingContactAddress = shippingAddress.ContactAddress;
             shippingAddresses.Rows.Add(
@@ -217,6 +221,22 @@ internal static class OrderImportDataTableBuilder
 
     private static object DbValue(string? value) => value is null ? DBNull.Value : value;
 
+    private static object TaxValue(string? value, int maxLength, string fieldName)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return DBNull.Value;
+        }
+
+        var normalized = value.Trim();
+        if (normalized.Length > maxLength)
+        {
+            throw new InvalidOperationException($"Das eBay-Feld {fieldName} überschreitet die zulässige Länge von {maxLength} Zeichen.");
+        }
+
+        return normalized;
+    }
+
     private static object DbValue(decimal? value) => value.HasValue ? value.Value : DBNull.Value;
 
     private static object DbValue(DateTime? value) => value.HasValue ? value.Value : DBNull.Value;
@@ -238,7 +258,7 @@ internal static class OrderImportDataTableBuilder
     private static DataTable CreateOrdersTable()
     {
         var table = new DataTable();
-        AddColumns(table, "OrderRowNumber:int,EbayOrderId:string,LegacyOrderId:string,SalesRecordReference:string,SellerId:string,BuyerUsername:string,CreationDateLocal:DateTime,LastModifiedDateLocal:DateTime,OrderFulfillmentStatus:string,OrderPaymentStatus:string,CancelState:string,PriceSubtotalAmount:decimal,PriceSubtotalCurrency:string,PriceDiscountAmount:decimal,DeliveryCostAmount:decimal,DeliveryDiscountAmount:decimal,TotalAmount:decimal,TotalCurrency:string,TotalFeeBasisAmount:decimal,TotalFeeBasisCurrency:string,TotalMarketplaceFeeAmount:decimal,TotalMarketplaceFeeCurrency:string,BuyerTaxCity:string,BuyerTaxPostalCode:string,BuyerTaxCountryCode:string,BuyerRegistrationFullName:string,BuyerRegistrationAddressLine1:string,BuyerRegistrationAddressLine2:string,BuyerRegistrationCity:string,BuyerRegistrationPostalCode:string,BuyerRegistrationCountryCode:string,BuyerRegistrationPrimaryPhone:string,BuyerRegistrationSecondaryPhone:string,BuyerRegistrationEmail:string");
+        AddColumns(table, "OrderRowNumber:int,EbayOrderId:string,LegacyOrderId:string,SalesRecordReference:string,SellerId:string,BuyerUsername:string,CreationDateLocal:DateTime,LastModifiedDateLocal:DateTime,OrderFulfillmentStatus:string,OrderPaymentStatus:string,CancelState:string,PriceSubtotalAmount:decimal,PriceSubtotalCurrency:string,PriceDiscountAmount:decimal,DeliveryCostAmount:decimal,DeliveryDiscountAmount:decimal,TotalAmount:decimal,TotalCurrency:string,TotalFeeBasisAmount:decimal,TotalFeeBasisCurrency:string,TotalMarketplaceFeeAmount:decimal,TotalMarketplaceFeeCurrency:string,BuyerTaxCity:string,BuyerTaxPostalCode:string,BuyerTaxCountryCode:string,BuyerRegistrationFullName:string,BuyerRegistrationAddressLine1:string,BuyerRegistrationAddressLine2:string,BuyerRegistrationCity:string,BuyerRegistrationPostalCode:string,BuyerRegistrationCountryCode:string,BuyerRegistrationPrimaryPhone:string,BuyerRegistrationSecondaryPhone:string,BuyerRegistrationEmail:string,BuyerTaxpayerId:string,BuyerTaxIdentifierType:string,BuyerTaxIssuingCountry:string");
         return table;
     }
 

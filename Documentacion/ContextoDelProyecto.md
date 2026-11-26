@@ -12,7 +12,11 @@ La solución contiene actualmente tres proyectos:
 - `EBAYHttpClient`: librería o experimento para cliente HTTP de eBay.
 - `TestConsole`: aplicación de consola para pruebas e integración inicial.
 
-Los proyectos están configurados para `.NET 10`.
+Los proyectos están configurados para `.NET 11`.
+
+1. El archivo `global.json` selecciona el SDK `11.0.100` y permite los parches de esa misma banda, sin versiones preliminares.
+2. Para ejecutar las aplicaciones se requiere el runtime de .NET 11; el servicio web en IIS requiere el Hosting Bundle de .NET 11.
+3. Los proyectos compartidos `.shproj` requieren los componentes de Visual Studio. Para validar desde la CLI se puede compilar `TestConsole/TestConsole.csproj` y ejecutar `dotnet test EBAY.InventoryService.Tests/EBAY.InventoryService.Tests.csproj`; entre ambos se compilan los ocho proyectos .NET.
 
 ## Contexto empresarial
 
@@ -60,7 +64,7 @@ El grupo de envíos se encarga de reportar a eBay el número de seguimiento cuan
 
 ## Principios iniciales
 
-- Preferir C# y .NET 10.
+- Preferir C# y .NET 11.
 - Preferir SQL Server para almacenamiento propio del proyecto, salvo que el sistema existente indique otra cosa.
 - Usar Serilog para logging.
 - Pensar en despliegue Windows Server/IIS salvo que el componente sea claramente Linux o marketplace específico.

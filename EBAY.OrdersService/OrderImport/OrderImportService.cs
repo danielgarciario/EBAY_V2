@@ -329,10 +329,18 @@ public sealed class OrderImportService(
             throw new InvalidOperationException("Der Bestellimport hat kein Ergebnis zurückgegeben.");
         }
 
-        return new ImportOrdersSqlResult(
+        var result = new ImportOrdersSqlResult(
             reader.GetInt64(reader.GetOrdinal("ImportBatchId")),
             reader.GetInt32(reader.GetOrdinal("ReceivedOrderCount")),
             reader.GetInt32(reader.GetOrdinal("ImportedOrUpdatedOrderCount")));
+
+        // The original procedure emits its result before the wrapper persists tax data.
+        // Consume the complete response to observe errors and wait for the final commit.
+        while (await reader.NextResultAsync(cancellationToken).ConfigureAwait(false))
+        {
+        }
+
+        return result;
     }
 
     private Uri CreateFirstRequestUri(DateTime fromLocal)

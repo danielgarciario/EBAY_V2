@@ -254,6 +254,7 @@ public sealed class InventoryUpdateServiceTests
     private sealed class FakeHttpClientFactory(QueueHttpMessageHandler handler) : IEBayHttpClientFactory
     {
         public HttpClient GetEbayHttpClient() => CreateClient();
+        public HttpClient GetEbayApplicationHttpClient() => CreateClient();
         public HttpClient GetEbayTradingApiHttpClient() => CreateClient();
 
         private HttpClient CreateClient() => new(handler, disposeHandler: false)

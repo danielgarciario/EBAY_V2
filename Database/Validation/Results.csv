@@ -1,0 +1,9 @@
+﻿DatabaseName;SchemaName;ObjectName;ExpectedKind;ObjectStatus
+EBAY;ebay;ImportOrders;PROCEDURE;Vorhanden
+EBAY;ebay;EbayOrder;TABLE;Vorhanden
+EBAY;ebay;EbayOrderShippingAddress;TABLE;Vorhanden
+EBAY;ebay;OrderImportBatch;TABLE;Vorhanden
+EBAY;ebay;OrderImportTableType;TABLE_TYPE;Vorhanden
+EBAY;ebay;OrderShippingAddressImportTableType;TABLE_TYPE;Vorhanden
+EBAY;ebay;vwEbayOrderOverview;VIEW;Vorhanden
+EBAY;ebay;vwEbayOrdersReadyForEfa;VIEW;Vorhanden

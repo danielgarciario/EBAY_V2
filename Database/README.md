@@ -21,6 +21,7 @@ Orden de ejecución:
 15. `DDL/015_CreateOrderMaintenanceProcedure.sql`
 16. `DDL/016_CreateOrderCleanupSqlAgentJob.sql`
 17. `DDL/017_CreateWebhookReception.sql`
+18. `DDL/029_AddBuyerTaxIdentifier.sql`, antes de desplegar el cliente actualizado de pedidos.
 
 Notas:
 
@@ -34,6 +35,22 @@ Notas:
 8. El payload JSON original de los pedidos se conserva 30 días; los pedidos normalizados se conservan 6 meses.
 9. Si se ejecuta en una instancia sin SQL Server Agent, no ejecutar `008_CreateSqlAgentJobs.sql` ni `016_CreateOrderCleanupSqlAgentJob.sql`.
 10. Codex no valida estos scripts contra ninguna base de datos en este proyecto; la validación y ejecución las hace el usuario.
+
+## Identificador fiscal del comprador
+
+1. Ejecutar manualmente en SSMS [Validation/OrderTaxIdentifierSchemaInspection.sql](Validation/OrderTaxIdentifierSchemaInspection.sql), con acceso a los metadatos de la base `EBAY`.
+2. Guardar todos los conjuntos de resultados en un archivo, por ejemplo `Database/Validation/OrderTaxIdentifierSchemaInspection.results.txt`. SSMS puede truncar `SqlDefinition`; el conjunto adicional `SqlDefinitionChunk` exporta la definición en fragmentos numerados de 200 caracteres, por debajo del límite habitual de 256. Conservar todos los fragmentos en orden.
+3. Compartir ese resultado para comparar la instalación con los scripts del repositorio antes de preparar la migración. El script consulta únicamente catálogos del sistema: no lee filas de clientes ni pedidos y no modifica objetos.
+4. El informe recibido `Validation/Validation.rpt` confirma los 34 campos del TVP de pedidos. El TVP de direcciones permite `NULL` en nombre, dirección, ciudad y código postal, mientras que la tabla conserva esos campos obligatorios y tiene defaults locales para nombre y dirección. Las definiciones del procedimiento y las vistas están truncadas a 256 caracteres. También hay dependencias desde `ion.fBillingAddress` e `ion.fShippingAdress`.
+5. Ejecutar [DDL/029_AddBuyerTaxIdentifier.sql](DDL/029_AddBuyerTaxIdentifier.sql). Añade tres columnas opcionales, el TVP `OrderImportWithTaxIdentifierTableType`, el procedimiento `ImportOrdersWithTaxIdentifier` y la vista `vwEbayOrderBuyerTaxIdentifier`. Conserva el procedimiento, tipos, vistas, defaults y funciones existentes. Verifica la compatibilidad del TVP anterior; si falla, revierte toda la migración.
+6. Ejecutar manualmente [Validation/OrderTaxIdentifierImportChecks.sql](Validation/OrderTaxIdentifierImportChecks.sql). Comprueba nueve escenarios de ausencia, importación, repetición, cambio de identificación, respuestas antiguas y conservación de valores anonimizados. Revierte las filas sintéticas al terminar.
+7. Verificar que la cuenta de la aplicación pueda ejecutar el nuevo procedimiento y utilizar el nuevo TVP. Las concesiones sobre objetos individuales anteriores no se copian automáticamente; los permisos existentes a nivel de esquema pueden cubrir los objetos nuevos.
+8. Desplegar después el cliente actualizado. Usa el nuevo procedimiento para sondeo y webhooks. Espera a que termine toda la respuesta SQL, incluida la persistencia fiscal y el commit, antes de considerar la importación correcta.
+9. Opcionalmente ejecutar [Validation/OrderTaxIdentifierRecovery.sql](Validation/OrderTaxIdentifierRecovery.sql). Por defecto solo muestra los candidatos del JSON todavía retenido. Para recuperarlos, revisar la salida y cambiar `@ApplyChanges` a `1`; solo completa pedidos cuyo identificador sigue siendo `NULL`. No es necesario compartir la salida con datos fiscales.
+
+`BuyerTaxpayerId` es `nvarchar(256)`, `BuyerTaxIdentifierType` es `nvarchar(64)` y `BuyerTaxIssuingCountry` es `char(2)`, todos con `NULL` permitido. Son capacidades de almacenamiento elegidas para este proyecto, no límites confirmados de eBay. C# conserva letras y ceros iniciales, convierte campos fiscales vacíos en `NULL` y rechaza valores demasiado largos sin incluirlos en el error. Un tipo fiscal nuevo se conserva como texto.
+
+Cuando una respuesta omite el identificador se conserva el anterior. Si cambia el número, tipo y país se reemplazan conjuntamente por los de esa respuesta; no se mezclan con los del número anterior. Si se repite el mismo número, se conservan los metadatos conocidos que la respuesta omita. Los placeholders de direcciones `-- Not given --` y `-- Not Specified --` siguen el flujo actual. Codex no establece conexiones a la base de datos; las comprobaciones SQL se entregan para ejecución manual.
 
 ## Modelo inicial de ION
 

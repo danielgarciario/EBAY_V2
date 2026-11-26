@@ -23,6 +23,7 @@ El alcance actual es una sola cuenta y un único mercado:
 8. Se admiten dos orígenes de entrada: `Polling` y `Webhook`. Ambos usan el mismo procedimiento y modelo.
 9. Todas las fechas de la base de datos se guardan como hora local Europe/Berlin, sin nombres ni valores por defecto UTC.
 10. La importación usa TVPs y `MERGE` para ser idempotente. Una respuesta retrasada no puede reemplazar un pedido cuya `lastModifiedDate` sea más reciente.
+11. Se conserva `buyer.taxIdentifier` en tres campos opcionales del pedido: número, tipo y país emisor. Su ausencia no impide importar ni elimina una identificación conocida.
 
 El cliente C# debe convertir cada timestamp ISO 8601 recibido de eBay a Europe/Berlin antes de llenar los TVPs. El JSON original preserva el valor exacto recibido durante su período de 30 días.
 
@@ -68,6 +69,8 @@ Incluye:
 5. Estado técnico de importación a EfA: `Pending`, `Exported` o `Failed`, junto con la futura referencia generada por EfA.
 6. Trazabilidad de la primera y última importación, y fecha de retención.
 
+`buyer.taxIdentifier.taxpayerId` se guarda en `BuyerTaxpayerId` (`nvarchar(256)`), `taxIdentifierType` en `BuyerTaxIdentifierType` (`nvarchar(64)`) e `issuingCountry` en `BuyerTaxIssuingCountry` (`char(2)`). Son campos opcionales. El número permanece como texto para conservar letras y ceros iniciales; el tipo también permite valores futuros de la API. Las capacidades de almacenamiento son decisiones del proyecto. C# normaliza espacios externos y convierte valores fiscales vacíos en `NULL`.
+
 ### `EbayOrderShippingAddress`
 
 Contiene una única dirección `SHIP_TO` por pedido. Al operar solo en Alemania, el DDL exige `CountryCode = 'DE'`. También se guardan transportista y servicio solicitados por eBay, además de la ventana estimada de entrega.
@@ -108,6 +111,12 @@ Para cada `EbayOrderId`:
 2. Si existe y el `LastModifiedDateLocal` recibido es igual o posterior al almacenado, actualiza cabecera y colecciones hijas.
 3. Si el dato recibido es más antiguo, lo conserva en el JSON de su batch, pero no reemplaza el estado normalizado más reciente.
 
+Desde la migración `029`, C# llama a `[ebay].[ImportOrdersWithTaxIdentifier]` y usa `OrderImportWithTaxIdentifierTableType` para la cabecera. Los otros seis TVPs permanecen iguales. El nuevo procedimiento proyecta los primeros 34 campos al TVP anterior, llama a `[ebay].[ImportOrders]` y guarda los datos fiscales con `MERGE` dentro de la misma transacción. Se limita a los pedidos cuyo `LastImportBatchId` corresponde al lote recién importado; las respuestas antiguas siguen excluidas. El lector C# consume la respuesta SQL completa para esperar al commit y detectar errores posteriores al resultado del procedimiento original.
+
+Esta ampliación conserva el procedimiento, TVPs, vistas y defaults existentes. El informe `Validation.rpt` mostró ajustes locales en direcciones, dependencias desde dos funciones de ION y definiciones SQL truncadas. El nuevo procedimiento evita sobrescribir esas definiciones.
+
+Si falta el número fiscal, un número conocido permanece junto con sus metadatos. Para un pedido sin número se pueden almacenar tipo y país disponibles. Si llega el mismo número, se completan los metadatos recibidos y se conservan los omitidos; si llega uno diferente, se sustituye el conjunto completo, dejando `NULL` en los metadatos que no acompañen al nuevo número.
+
 ## Implementación C#
 
 El proyecto `EBAY.OrdersService` implementa la primera importación por sondeo:
@@ -127,6 +136,7 @@ El proyecto `EBAY.OrdersService` implementa la primera importación por sondeo:
 2. `[ebay].[vwEbayOrderOverview]`: consulta operativa de pedido, importes, dirección y estado EfA.
 3. `[ebay].[vwEbayOrdersReadyForEfa]`: pedidos `PAID`, no cancelados, no enviados, con dirección y un SKU sintácticamente compatible con `{item}.{qtun}`. No sustituye la validación posterior contra EfA.
 4. `[ebay].[vwEbayOrderLineItemDetail]`: líneas con desglose comercial y SKU separado para facilitar consultas EfA.
+5. `[ebay].[vwEbayOrderBuyerTaxIdentifier]`: número fiscal, tipo y país emisor por pedido. Permite unirlos a las vistas existentes mediante `EbayOrderInternalId` o `EbayOrderId`, sin reemplazar las vistas de la instalación. El envío de estos campos a EfA requiere su propio contrato de destino.
 
 ## Retención y limpieza
 
@@ -149,6 +159,9 @@ Ejecutar después de los scripts existentes de inventario:
 5. `014_CreateOrderViews.sql`
 6. `015_CreateOrderMaintenanceProcedure.sql`
 7. `016_CreateOrderCleanupSqlAgentJob.sql`, únicamente si existe SQL Server Agent.
+8. `029_AddBuyerTaxIdentifier.sql`, obligatorio antes de desplegar el cliente actualizado.
+
+En la instalación existente solo se aplica `029`; no es necesario reaplicar los scripts base. Revisar los permisos del nuevo procedimiento y TVP con la cuenta de la aplicación. Las [pruebas manuales](../../Database/Validation/OrderTaxIdentifierImportChecks.sql) revierten las filas sintéticas. La [recuperación opcional](../../Database/Validation/OrderTaxIdentifierRecovery.sql) empieza en modo de previsualización y permite completar identificadores todavía nulos desde el JSON no caducado, usando la muestra fiscal más reciente disponible sin reemplazar números conocidos. Una muestra histórica no acredita que el número siga siendo el actual.
 
 ## Fuera del alcance actual
 

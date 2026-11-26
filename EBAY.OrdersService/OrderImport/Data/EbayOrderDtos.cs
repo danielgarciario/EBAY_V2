@@ -37,6 +37,14 @@ internal sealed class BuyerDto
     public string? Username { get; init; }
     public AddressDto? TaxAddress { get; init; }
     public BuyerRegistrationAddressDto? BuyerRegistrationAddress { get; init; }
+    public TaxIdentifierDto? TaxIdentifier { get; init; }
+}
+
+internal sealed class TaxIdentifierDto
+{
+    public string? TaxpayerId { get; init; }
+    public string? TaxIdentifierType { get; init; }
+    public string? IssuingCountry { get; init; }
 }
 
 internal sealed class BuyerRegistrationAddressDto

@@ -275,7 +275,7 @@ Procedimiento:
 
 No basta con confiar en dirección IP, TLS o en que el JSON parezca correcto. Tampoco se debe recomponer o serializar de nuevo el JSON antes de validar, pues cualquier cambio de bytes invalida la firma.
 
-eBay publica un SDK de Event Notification para .NET que cubre challenge y firma. Antes de adoptarlo se evaluará su compatibilidad con `.NET 10`, mantenimiento y dependencias; implementar el contrato directamente con `System.Security.Cryptography` también es viable si se cubre con tests de payloads firmados.
+eBay publica un SDK de Event Notification para .NET que cubre challenge y firma. Antes de adoptarlo se evaluará su compatibilidad con `.NET 11`, mantenimiento y dependencias; implementar el contrato directamente con `System.Security.Cryptography` también es viable si se cubre con tests de payloads firmados.
 
 ## Llamadas relevantes
 

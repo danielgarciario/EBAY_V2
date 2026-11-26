@@ -89,6 +89,9 @@ BEGIN
         [LastImportedAtLocal] [ebay].[fechaLocal] NOT NULL
             CONSTRAINT [DF_EbayOrder_LastImportedAtLocal] DEFAULT (SYSDATETIME()),
         [RetentionUntilLocal] [ebay].[fechaLocal] NOT NULL,
+        [BuyerTaxpayerId] nvarchar(256) NULL,
+        [BuyerTaxIdentifierType] nvarchar(64) NULL,
+        [BuyerTaxIssuingCountry] char(2) NULL,
         CONSTRAINT [PK_EbayOrder] PRIMARY KEY CLUSTERED ([Id] ASC),
         CONSTRAINT [UQ_EbayOrder_EbayOrderId] UNIQUE ([EbayOrderId]),
         CONSTRAINT [FK_EbayOrder_OrderImportBatch]

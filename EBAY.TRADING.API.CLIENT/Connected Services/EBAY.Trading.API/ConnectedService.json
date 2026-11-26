@@ -11,7 +11,7 @@
     "namespaceMappings": [
       "*, EBAY.Trading.API"
     ],
-    "targetFramework": "net10.0",
+    "targetFramework": "net11.0",
     "typeReuseMode": "All"
   }
 }

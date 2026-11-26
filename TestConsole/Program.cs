@@ -35,9 +35,9 @@ await ebayService.GetSellerListAsync();
 /*
 
 */
-
-// await UpdateInventory(host);
-await ImportModifiedOrders(host);
+await LoadInventory(host);
+//await UpdateInventory(host);
+//await ImportModifiedOrders(host);
 
 
 
@@ -81,4 +81,11 @@ async Task UpdateInventory(IHost host)
     IInventoryUpdateService upd = host.Services.GetRequiredService<IInventoryUpdateService>();
     //await srv.LoadInventory(CancellationToken.None);
     await upd.UpdateInventoryAsync();
+}
+
+
+async Task LoadInventory(IHost host)
+{
+    IInventoryReportImportService srv = host.Services.GetRequiredService<IInventoryReportImportService>();
+    await srv.LoadInventory(CancellationToken.None);
 }
